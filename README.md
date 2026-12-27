@@ -24,6 +24,12 @@ This is just a low-effort wrapper built for [Diagrams](https://github.com/mingra
 
 Every save prints one line in the logs: `✓` with the images made, or `✗` with the file, the line and the error.
 
+## Settings
+
+Optional: copy *.env.example* to *.env*, change what you need and run `./diagrams.sh start`.
+
+- `TIMEZONE` - *timezone of the times shown in the logs (default: Europe/Rome)*
+
 ## Notes
 - Only *.py* files are processed
 - Files are processed at every **file-save**

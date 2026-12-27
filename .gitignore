@@ -2,3 +2,4 @@
 .idea/
 .gitmodules
 data/code
+.env
