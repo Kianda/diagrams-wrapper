@@ -6,7 +6,7 @@ This is just a low-effort wrapper built for [Diagrams](https://github.com/mingra
 
 1. Clone this repo
 2. Run `./diagrams.sh start`
-3. Write your code inside *data/code* folder (check *data/code_examples* for examples)
+3. Write your code inside *data/code* folder (check the *examples* folder)
 4. Automagically find your generated images inside *data/images* (after every file save)
 
 > NOTE: Once the container has been started just forget about it and focus on the code.
@@ -14,15 +14,15 @@ This is just a low-effort wrapper built for [Diagrams](https://github.com/mingra
 ## The *diagrams.sh* commands
 
 ```sh
-./diagrams.sh start    # start (or restart) and draw what is new or changed
+./diagrams.sh start    # start (or restart) and draw everything
 ./diagrams.sh stop     # stop
 ./diagrams.sh logs     # follow what is being drawn, Ctrl+C to leave
-./diagrams.sh all      # clear the images folder and draw everything again
+./diagrams.sh all      # clean and regenerate all the images
 ./diagrams.sh update   # download the latest image and restart
 ./diagrams.sh shell    # open a shell inside the container
 ```
 
-Every save prints one line in the logs: `✓` with the images made, or `✗` with the file, the line and the error.
+Every save prints one line in the logs: `✓` if it worked, or the error and `✗` if it didn't.
 
 ## Settings
 
@@ -37,7 +37,7 @@ Optional: copy *.env.example* to *.env*, change what you need and run `./diagram
 - The output image filename is defined inside the *.py* file (*check examples*)
 - Always use `show=False`: there is no image viewer inside the container
 - A *.py* file can import other *.py* files from its own folder
-- When a *.py* file is deleted, its images are deleted too
+- Images of deleted or renamed files stay there until you run `./diagrams.sh all`
 - Path of *.py* files inside **data/code** is preserved and replicated inside **data/images** folder
 - Filenames and folders with spaces are **allowed** but please... really... DON'T BE THAT GUY!
 

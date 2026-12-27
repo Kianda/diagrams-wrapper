@@ -1,7 +1,7 @@
 FROM python:3.14-alpine
 
 RUN apk add --update --no-cache
-RUN apk add curl graphviz gcc libc-dev libffi-dev ttf-freefont coreutils findutils inotify-tools nano tzdata
+RUN apk add curl graphviz gcc libc-dev libffi-dev ttf-freefont coreutils inotify-tools nano tzdata
 
 RUN echo "alias ll='ls -allh'" >> /etc/profile.d/alias-ll.sh
 

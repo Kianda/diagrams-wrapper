@@ -2,4 +2,5 @@
 .idea/
 .gitmodules
 data/code
+data/images
 .env
