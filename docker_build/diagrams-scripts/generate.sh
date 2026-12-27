@@ -1,45 +1,57 @@
 #!/bin/sh
 
-# Generate the image for a single *.py file.
+# Generate the images of a single *.py file.
 #
 #   Usage: generate.sh /diagrams-data/code/<subfolders>/<file>.py
 #
-# The image is written to /diagrams-data/images/<subfolders>/ because the
-# diagram code is executed with that folder as the working directory, so the
-# path of the *.py inside 'code' is replicated inside 'images'.
-#
-# Shared by files-monitor.sh (on file-save) and runall.sh (regenerate all), so
-# the path logic lives in exactly one place.
+# The diagram code runs with /diagrams-data/images/<subfolders>/ as the working
+# directory, so the path of the *.py inside 'code' is replicated inside 'images'.
 
-Now() {
-   date '+%Y-%m-%d %H:%M:%S'
-}
+. /diagrams-scripts/common.sh
 
-python_file_fullpath="$1"
-python_filename=$(basename "$python_file_fullpath")
+py="$1"
 
 # allow only *.py
-case "$python_filename" in
+case "$py" in
   *.py|*.PY) ;;
   *) exit 0 ;;
 esac
+[ -f "$py" ] || exit 0
 
-python_file_path=$(dirname "$python_file_fullpath")  # no trailing slash
-images_subfolders="$( echo "$python_file_path" | sed -e 's#^/diagrams-data/code##')"
-images_file_path="/diagrams-data/images/""$images_subfolders"  # no trailing slash
+name="${py#"$code"/}"
+list="$drawn/$name"
+dir=$(dirname "$images/$name")
 
-echo ""
-echo "[$(Now)] START: '$python_filename'"
+# one drawing at a time: "all" can run while a file is being saved
+exec 9>/tmp/generate.lock
+flock 9
 
-echo "[$(Now)] Verifying path: '$images_subfolders'"
-mkdir -p "$images_file_path" || exit 1
+mkdir -p "$dir" "$(dirname "$list")" || exit 1
 
-# subshell: keeps the 'cd' from leaking to the caller
-(
-  cd "$images_file_path" || exit 1
-  echo "[$(Now)] Generating image!"
-  python3 < "$python_file_fullpath" && echo "[$(Now)] DONE: '$python_filename'"
-)
+# everything newer than the marker was made by this *.py
+: > "$drawn/.marker"
+output=$(cd "$dir" && python3 "$py" 2>&1 < /dev/null)
+status=$?
+now=$(date '+%H:%M:%S')
 
-# TODO: How to run the container with host $UID and don't have permissions issues?
-chmod -R 777 "/diagrams-data/images"
+if [ "$status" -ne 0 ]; then
+  line=$(echo "$output" | grep -F "File \"$py\", line " | tail -n 1 | sed 's/.*", line \([0-9]*\).*/\1/')
+  echo "[$now] ✗ $name${line:+, line $line}: $(echo "$output" | tail -n 1)"
+  echo "$output" | sed 's/^/    /'
+  rmdir -p --ignore-fail-on-non-empty "$dir" 2>/dev/null
+  exit 1
+fi
+
+old=$(cat "$list" 2>/dev/null)
+new=$(cd "$images" && find . -type f -newer .drawn/.marker ! -path './.drawn/*' | sed 's#^\./##' | sort)
+echo "$new" > "$list"
+[ -n "$old" ] && echo "$old" | remove_unclaimed
+
+[ -n "$output" ] && echo "$output" | sed 's/^/    /'
+if [ -n "$new" ]; then
+  echo "[$now] ✓ $name → $(echo "$new" | sed 's#.*/##' | paste -s -d ' ')"
+else
+  echo "[$now] - $name makes no image"
+  rmdir -p --ignore-fail-on-non-empty "$dir" 2>/dev/null
+fi
+exit 0

@@ -1,15 +1,19 @@
 #!/bin/sh
 
-echo "Clearing images folder!"
+# Clear the images folder and draw everything again.
+# Fails if at least one *.py fails.
 
-rm -rf /diagrams-data/images/*
+. /diagrams-scripts/common.sh
 
-echo "Generating all images!"
+rm -rf "${images:?}"/* "$drawn"
 
-# Call the generator directly, one *.py at a time. This used to append a newline
-# to every *.py just to wake up the file-monitor, which edited all your source
-# files only to redraw them. Nothing is modified now.
-find "/diagrams-data/code" -type f \( -name "*.py" -o -name "*.PY" \) \
-  -exec /bin/sh /diagrams-scripts/generate.sh {} \;
-
-echo "DONE!"
+find "$code" -type f \( -name "*.py" -o -name "*.PY" \) | sort | {
+  total=0
+  failed=0
+  while read -r py; do
+    total=$((total + 1))
+    /bin/sh /diagrams-scripts/generate.sh "$py" || failed=$((failed + 1))
+  done
+  echo "Done: $total files, $failed failed"
+  [ "$failed" -eq 0 ]
+}

@@ -5,38 +5,39 @@ This is just a low-effort wrapper built for [Diagrams](https://github.com/mingra
 ## Getting Started
 
 1. Clone this repo
-2. Run the *control_panel.sh* file and *"Start"* to launch this wrapper
+2. Run `./diagrams.sh start`
 3. Write your code inside *data/code* folder (check *data/code_examples* for examples)
 4. Automagically find your generated images inside *data/images* (after every file save)
 
 > NOTE: Once the container has been started just forget about it and focus on the code.
 
-## The *control_panel.sh*
+## The *diagrams.sh* commands
 
 ```sh
-chmod +x control_panel.sh
-./control_panel.sh
+./diagrams.sh start    # start (or restart) and draw what is new or changed
+./diagrams.sh stop     # stop
+./diagrams.sh logs     # follow what is being drawn, Ctrl+C to leave
+./diagrams.sh all      # clear the images folder and draw everything again
+./diagrams.sh update   # download the latest image and restart
+./diagrams.sh shell    # open a shell inside the container
 ```
 
-1. **Start** - *this will start/restart the container*
-2. **Tail logs** - *show the logs of the container*
-3. **Update** - *update if new image is available*
-4. **Connect** - *go inside the container to debug issues or do nasty stuff*
-5. **Generate all** - *regenerate all images*
-6. **Stop** - *stop the container*
-7. **Exit** - *flawlessly do... absolute... nothing!*
+Every save prints one line in the logs: `✓` with the images made, or `✗` with the file, the line and the error.
 
 ## Notes
 - Only *.py* files are processed
 - Files are processed at every **file-save**
 - There's no need to commit the images, just the *.py* code
 - The output image filename is defined inside the *.py* file (*check examples*)
+- Always use `show=False`: there is no image viewer inside the container
+- A *.py* file can import other *.py* files from its own folder
+- When a *.py* file is deleted, its images are deleted too
 - Path of *.py* files inside **data/code** is preserved and replicated inside **data/images** folder
 - Filenames and folders with spaces are **allowed** but please... really... DON'T BE THAT GUY!
 
 ## Provided docker image
 
-The *control_panel.sh* is working with my provided image (*[kianda/diagrams-wrapper](https://hub.docker.com/r/kianda/diagrams-wrapper/tags)*) but, if you want, you can build your own!
+The *diagrams.sh* is working with my provided image (*[kianda/diagrams-wrapper](https://hub.docker.com/r/kianda/diagrams-wrapper/tags)*) but, if you want, you can build your own!
 
 ## Build your own image
 
