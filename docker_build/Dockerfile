@@ -1,13 +1,9 @@
 FROM python:3.14-alpine
 
-RUN apk add --update --no-cache
-RUN apk add curl graphviz gcc libc-dev libffi-dev ttf-freefont coreutils inotify-tools nano tzdata
+RUN apk add --no-cache graphviz ttf-freefont inotify-tools nano tzdata
+RUN pip install --no-cache-dir diagrams
 
-RUN echo "alias ll='ls -allh'" >> /etc/profile.d/alias-ll.sh
-
-RUN python3 -m ensurepip
-RUN pip3 install --no-cache --upgrade pip setuptools
-RUN pip3 install diagrams
+RUN echo "alias ll='ls -allh'" > /etc/profile.d/alias-ll.sh
 
 # the container runs as the host user, who has no home folder in here
 ENV HOME=/tmp
@@ -17,4 +13,3 @@ ENV PYTHONDONTWRITEBYTECODE=1
 ADD "diagrams-scripts" "/diagrams-scripts"
 
 CMD ["/bin/sh", "/diagrams-scripts/files-monitor.sh"]
-#ENTRYPOINT ["sleep", "infinity"]
